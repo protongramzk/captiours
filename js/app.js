@@ -810,4 +810,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Initialize the Editor with the First Page automatically
     window.createNewPage();
+
+    // Service Worker Registration for Offline Capabilities & Installability
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("sw.js")
+                .then((reg) => {
+                    console.log("[Service Worker] Registered successfully with scope:", reg.scope);
+                })
+                .catch((err) => {
+                    console.error("[Service Worker] Registration failed:", err);
+                });
+        });
+    }
 });
