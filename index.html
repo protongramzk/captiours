@@ -77,6 +77,28 @@
 
     </main>
 
+    <!-- Bulk Add Modal -->
+    <div class="modal-overlay" id="bulkModal" role="dialog" aria-modal="true" aria-labelledby="bulkModalTitle">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h3 id="bulkModalTitle">Bulk Add Pages</h3>
+                <button class="icon-button" id="closeBulkModal" aria-label="Tutup Tambah Massal">
+                    <span class="material-icons" aria-hidden="true">close</span>
+                </button>
+            </header>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="bulkInput">Format Text (Salin & Tempel)</label>
+                    <textarea id="bulkInput" placeholder="[TITLE]&#10;caption&#10;&#10;Contoh:&#10;[trigonometry]&#10;The something change world&#10;[What is that?]&#10;*just* sin,cos,tan" style="height: 250px;"></textarea>
+                </div>
+                <button class="btn-primary" id="submitBulkBtn">
+                    <span class="material-icons" aria-hidden="true">add_to_photos</span>
+                    Tambah Halaman
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Settings Modal -->
     <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
         <div class="modal-content">
@@ -169,6 +191,15 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Persistent Floating Action Buttons (FAB) -->
+    <div class="fab-container-left">
+        <!-- Open Bulk Modal Button -->
+        <button class="fab" id="openBulkModal" title="Tambah Massal" aria-label="Buka Tambah Massal" aria-haspopup="dialog" aria-expanded="false">
+            <span class="material-icons" aria-hidden="true">library_add</span>
+            Bulk Add
+        </button>
     </div>
 
     <!-- Persistent Floating Action Buttons (FAB) -->

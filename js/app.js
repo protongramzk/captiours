@@ -14,10 +14,15 @@ document.addEventListener("DOMContentLoaded", () => {
     // Modal References
     const settingsModal = document.getElementById("settingsModal");
     const previewModal = document.getElementById("previewModal");
+    const bulkModal = document.getElementById("bulkModal");
     const openSettingsBtn = document.getElementById("openSettingsModal");
     const closeSettingsBtn = document.getElementById("closeSettingsModal");
     const openPreviewBtn = document.getElementById("openPreviewModal");
     const closePreviewBtn = document.getElementById("closePreviewModal");
+    const openBulkBtn = document.getElementById("openBulkModal");
+    const closeBulkBtn = document.getElementById("closeBulkModal");
+    const submitBulkBtn = document.getElementById("submitBulkBtn");
+    const bulkInput = document.getElementById("bulkInput");
 
     // Form inputs and controls
     const creatorNameInput = document.getElementById("creatorNameInput");
@@ -129,6 +134,23 @@ document.addEventListener("DOMContentLoaded", () => {
      * MODAL MANAGEMENT
      */
 
+    // Bulk Add Modal
+    if (openBulkBtn && bulkModal) {
+        openBulkBtn.addEventListener("click", () => {
+            bulkModal.classList.add("active");
+            openBulkBtn.setAttribute("aria-expanded", "true");
+            closeBulkBtn?.focus();
+        });
+    }
+
+    if (closeBulkBtn && bulkModal) {
+        closeBulkBtn.addEventListener("click", () => {
+            bulkModal.classList.remove("active");
+            openBulkBtn?.setAttribute("aria-expanded", "false");
+            openBulkBtn?.focus();
+        });
+    }
+
     // Settings Modal
     if (openSettingsBtn && settingsModal) {
         openSettingsBtn.addEventListener("click", () => {
@@ -168,12 +190,14 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("click", (e) => {
         if (e.target === settingsModal) closeSettingsBtn?.click();
         if (e.target === previewModal) closePreviewBtn?.click();
+        if (e.target === bulkModal) closeBulkBtn?.click();
     });
 
     window.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
             if (settingsModal?.classList.contains("active")) closeSettingsBtn?.click();
             if (previewModal?.classList.contains("active")) closePreviewBtn?.click();
+            if (bulkModal?.classList.contains("active")) closeBulkBtn?.click();
         }
     });
 
@@ -260,7 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Add and template a new page
-    window.createNewPage = function(inheritedImage = defaultImg) {
+    window.createNewPage = function(inheritedImage = defaultImg, initialTitle = "", initialContent = "") {
         pageCount++;
         const pageId = generateUUID();
 
@@ -281,11 +305,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 <div class="input-group">
                     <label for="title-input-${pageId}">Judul Halaman (Opsional)</label>
-                    <input type="text" id="title-input-${pageId}" class="page-title" placeholder="Masukkan judul halaman..." max="100">
+                    <input type="text" id="title-input-${pageId}" class="page-title" value="${initialTitle}" placeholder="Masukkan judul halaman..." max="100">
                 </div>
                 <div class="input-group">
                     <label for="content-input-${pageId}">Konten Halaman (Mendukung Markdown)</label>
-                    <textarea id="content-input-${pageId}" class="page-content" placeholder="Tulis isi konten halaman (gunakan *tebal* atau _miring_)..." max="500"></textarea>
+                    <textarea id="content-input-${pageId}" class="page-content" placeholder="Tulis isi konten halaman (gunakan *tebal* atau _miring_)..." max="500">${initialContent}</textarea>
                 </div>
             </div>
         `;
@@ -294,6 +318,9 @@ document.addEventListener("DOMContentLoaded", () => {
         // 2. Create Canvas Preview Elements (Both for Mobile Modal and Desktop Sidebar)
         const currentCreator = localStorage.getItem("creatorName") || "@captiours";
 
+        const hasTitle = initialTitle.trim() !== "";
+        const parsedHTML = initialContent ? renderMarkdown(initialContent) : "Isi konten akan tampil di sini.";
+
         const canvasTemplate = (containerIdSuffix) => `
             <div class="canvas" id="canvas-${containerIdSuffix}-${pageId}">
                 <div class="cover">
@@ -301,8 +328,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 <div class="content">
                     <div class="text-content">
-                        <h1 id="title-${containerIdSuffix}-${pageId}" style="display: none;"></h1>
-                        <div id="content-${containerIdSuffix}-${pageId}" class="canvas-page-content">Isi konten akan tampil di sini.</div>
+                        <h1 id="title-${containerIdSuffix}-${pageId}" style="display: ${hasTitle ? 'block' : 'none'};">${initialTitle}</h1>
+                        <div id="content-${containerIdSuffix}-${pageId}" class="canvas-page-content">${parsedHTML}</div>
                     </div>
                     <div class="footer">
                         <div class="username">${currentCreator}</div>
@@ -466,6 +493,102 @@ document.addEventListener("DOMContentLoaded", () => {
                 downloadAllBtn.style.pointerEvents = "auto";
                 downloadAllBtn.removeAttribute("disabled");
             }
+        });
+    }
+
+    // Parser for Bulk Add Modal format:
+    // [TITLE]
+    // caption
+    // [TITLE]
+    // caption
+    function parseBulkInput(text) {
+        const lines = text.split("\n");
+        const items = [];
+        let currentItem = null;
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const trimmedLine = line.trim();
+
+            if (trimmedLine.startsWith("[") && trimmedLine.endsWith("]")) {
+                if (currentItem) {
+                    items.push(currentItem);
+                }
+                currentItem = {
+                    title: trimmedLine.substring(1, trimmedLine.length - 1),
+                    captionLines: []
+                };
+            } else {
+                if (currentItem) {
+                    currentItem.captionLines.push(line);
+                } else if (trimmedLine !== "") {
+                    // Lines before any [TITLE] can either be ignored or start a title-less block
+                    currentItem = {
+                        title: "",
+                        captionLines: [line]
+                    };
+                }
+            }
+        }
+
+        if (currentItem) {
+            items.push(currentItem);
+        }
+
+        return items.map(item => ({
+            title: item.title,
+            caption: item.captionLines.join("\n").trim()
+        }));
+    }
+
+    if (submitBulkBtn && bulkInput) {
+        submitBulkBtn.addEventListener("click", () => {
+            const rawText = bulkInput.value;
+            if (!rawText.trim()) {
+                alert("Masukkan teks format terlebih dahulu.");
+                return;
+            }
+
+            const parsedData = parseBulkInput(rawText);
+            if (parsedData.length === 0) {
+                alert("Format tidak valid atau tidak ditemukan judul/keterangan.");
+                return;
+            }
+
+            // Check if the current list of pages contains exactly one page and it is completely empty
+            // So we can clean it up before loading bulk pages.
+            const allForms = document.querySelectorAll('.page-form');
+            if (allForms.length === 1) {
+                const singleForm = allForms[0];
+                const id = singleForm.dataset.id;
+                const titleVal = document.getElementById(`title-input-${id}`)?.value.trim() || "";
+                const contentVal = document.getElementById(`content-input-${id}`)?.value.trim() || "";
+                const imgVal = document.getElementById(`img-input-${id}`)?.value || "";
+
+                if (titleVal === "" && contentVal === "" && imgVal === "") {
+                    window.deletePage(id);
+                }
+            }
+
+            // Perform add page with empty image but inheriting if existing
+            parsedData.forEach(data => {
+                let lastImageSrc = defaultImg;
+                const currentForms = document.querySelectorAll('.page-form');
+                if (currentForms.length > 0) {
+                    const lastId = currentForms[currentForms.length - 1].dataset.id;
+                    const lastImgEl = document.getElementById(`img-mobile-${lastId}`);
+                    if (lastImgEl) {
+                        lastImageSrc = lastImgEl.src;
+                    }
+                }
+                window.createNewPage(lastImageSrc, data.title, data.caption);
+            });
+
+            // Clear state and close bulk modal
+            bulkInput.value = "";
+            bulkModal.classList.remove("active");
+            openBulkBtn?.setAttribute("aria-expanded", "false");
+            openBulkBtn?.focus();
         });
     }
 
