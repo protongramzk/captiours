@@ -46,7 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
         forest: { bg: '#F2FFF5', text: '#003D16', primary: '#1B5E20' },
         sunset: { bg: '#FFF5F2', text: '#4A1100', primary: '#E64A19' },
         coffee: { bg: '#FDF8F5', text: '#3E2723', primary: '#5D4037' },
-        cyberpunk: { bg: '#0D0221', text: '#00FF41', primary: '#FF003C' }
+        cyberpunk: { bg: '#0D0221', text: '#00FF41', primary: '#FF003C' },
+        red_mist: { bg: '#2B0F0F', text: '#FFD2D2', primary: '#FF4D4D' },
+        amethyst_cave: { bg: '#1F0F3D', text: '#EADBFF', primary: '#B57BFF' },
+        emerald_cave: { bg: '#0C2D1C', text: '#D2FFE4', primary: '#2EE582' }
     };
 
     /**
@@ -109,6 +112,43 @@ document.addEventListener("DOMContentLoaded", () => {
             document.documentElement.style.setProperty('--canvas-bg', selected.bg);
             document.documentElement.style.setProperty('--canvas-text', selected.text);
             document.documentElement.style.setProperty('--canvas-primary', selected.primary);
+        });
+    }
+
+    // Export Scale & Carousel Ratio state
+    let exportScale = 2;
+
+    const exportScaleGroup = document.getElementById("exportScaleGroup");
+    if (exportScaleGroup) {
+        exportScaleGroup.addEventListener("click", (e) => {
+            const btn = e.target.closest(".btn-group-item");
+            if (btn) {
+                exportScaleGroup.querySelectorAll(".btn-group-item").forEach(item => item.classList.remove("active"));
+                btn.classList.add("active");
+                exportScale = parseInt(btn.dataset.scale) || 2;
+            }
+        });
+    }
+
+    const carouselRatioGroup = document.getElementById("carouselRatioGroup");
+    if (carouselRatioGroup) {
+        const ratioDimensions = {
+            "1:1": { width: "360px", height: "360px" },
+            "4:5": { width: "360px", height: "450px" },
+            "3:4": { width: "360px", height: "480px" },
+            "1:2": { width: "300px", height: "600px" }
+        };
+
+        carouselRatioGroup.addEventListener("click", (e) => {
+            const btn = e.target.closest(".btn-group-item");
+            if (btn) {
+                carouselRatioGroup.querySelectorAll(".btn-group-item").forEach(item => item.classList.remove("active"));
+                btn.classList.add("active");
+                const ratio = btn.dataset.ratio;
+                const dims = ratioDimensions[ratio] || ratioDimensions["1:1"];
+                document.documentElement.style.setProperty("--canvas-width", dims.width);
+                document.documentElement.style.setProperty("--canvas-height", dims.height);
+            }
         });
     }
 
@@ -466,7 +506,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     canvasElement.classList.add("exporting");
 
                     const canvasOutput = await html2canvas(canvasElement, {
-                        scale: 2, // High resolution (720x720) for Instagram export
+                        scale: exportScale, // High resolution for Instagram export based on user preference
                         useCORS: true,
                         backgroundColor: null
                     });
@@ -591,6 +631,182 @@ document.addEventListener("DOMContentLoaded", () => {
             openBulkBtn?.focus();
         });
     }
+
+    // Image scale and drag transformation state keyed by pageId
+    const imageStates = {};
+
+    function getPageIdFromCover(coverEl) {
+        const canvasEl = coverEl.closest('.canvas');
+        if (!canvasEl) return null;
+        const parts = canvasEl.id.split('-');
+        return parts[parts.length - 1]; // Return pageId
+    }
+
+    function applyImageState(pageId) {
+        const state = imageStates[pageId];
+        if (!state) return;
+        const suffixList = ['mobile', 'desktop'];
+        suffixList.forEach(suffix => {
+            const imgEl = document.getElementById(`img-${suffix}-${pageId}`);
+            if (imgEl) {
+                imgEl.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+            }
+        });
+    }
+
+    function setupImageDragZoom(container) {
+        if (!container) return;
+
+        let activeDrag = null; // { pageId, startX, startY, initialX, initialY }
+        let activeTouch = null; // { pageId, initialX, initialY, initialScale, touchCount: 1/2, startDistance, startX, startY }
+
+        // Mousedown handler
+        container.addEventListener("mousedown", (e) => {
+            const coverEl = e.target.closest(".cover");
+            if (!coverEl) return;
+            const pageId = getPageIdFromCover(coverEl);
+            if (!pageId) return;
+
+            if (!imageStates[pageId]) {
+                imageStates[pageId] = { x: 0, y: 0, scale: 1 };
+            }
+            const state = imageStates[pageId];
+            activeDrag = {
+                pageId: pageId,
+                startX: e.clientX,
+                startY: e.clientY,
+                initialX: state.x,
+                initialY: state.y
+            };
+        });
+
+        // Mousemove handler
+        window.addEventListener("mousemove", (e) => {
+            if (!activeDrag) return;
+            const pageId = activeDrag.pageId;
+            const dx = e.clientX - activeDrag.startX;
+            const dy = e.clientY - activeDrag.startY;
+            if (!imageStates[pageId]) {
+                imageStates[pageId] = { x: 0, y: 0, scale: 1 };
+            }
+            const state = imageStates[pageId];
+            state.x = activeDrag.initialX + dx;
+            state.y = activeDrag.initialY + dy;
+            applyImageState(pageId);
+        });
+
+        // Mouseup handler
+        window.addEventListener("mouseup", () => {
+            activeDrag = null;
+        });
+
+        // Touchstart handler
+        container.addEventListener("touchstart", (e) => {
+            const coverEl = e.target.closest(".cover");
+            if (!coverEl) return;
+            const pageId = getPageIdFromCover(coverEl);
+            if (!pageId) return;
+
+            if (!imageStates[pageId]) {
+                imageStates[pageId] = { x: 0, y: 0, scale: 1 };
+            }
+            const state = imageStates[pageId];
+            const touches = e.touches;
+
+            if (touches.length === 1) {
+                activeTouch = {
+                    pageId: pageId,
+                    touchCount: 1,
+                    startX: touches[0].clientX,
+                    startY: touches[0].clientY,
+                    initialX: state.x,
+                    initialY: state.y
+                };
+            } else if (touches.length === 2) {
+                const dx = touches[0].clientX - touches[1].clientX;
+                const dy = touches[0].clientY - touches[1].clientY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const midX = (touches[0].clientX + touches[1].clientX) / 2;
+                const midY = (touches[0].clientY + touches[1].clientY) / 2;
+                activeTouch = {
+                    pageId: pageId,
+                    touchCount: 2,
+                    startDistance: distance,
+                    initialScale: state.scale,
+                    startX: midX,
+                    startY: midY,
+                    initialX: state.x,
+                    initialY: state.y
+                };
+            }
+        });
+
+        // Touchmove handler
+        container.addEventListener("touchmove", (e) => {
+            if (!activeTouch) return;
+            const pageId = activeTouch.pageId;
+            const touches = e.touches;
+            if (!imageStates[pageId]) {
+                imageStates[pageId] = { x: 0, y: 0, scale: 1 };
+            }
+            const state = imageStates[pageId];
+
+            if (activeTouch.touchCount === 1 && touches.length === 1) {
+                const dx = touches[0].clientX - activeTouch.startX;
+                const dy = touches[0].clientY - activeTouch.startY;
+                state.x = activeTouch.initialX + dx;
+                state.y = activeTouch.initialY + dy;
+                applyImageState(pageId);
+            } else if (activeTouch.touchCount === 2 && touches.length === 2) {
+                const dx = touches[0].clientX - touches[1].clientX;
+                const dy = touches[0].clientY - touches[1].clientY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (activeTouch.startDistance > 0) {
+                    const factor = distance / activeTouch.startDistance;
+                    state.scale = Math.min(5, Math.max(0.5, activeTouch.initialScale * factor));
+                }
+
+                const midX = (touches[0].clientX + touches[1].clientX) / 2;
+                const midY = (touches[0].clientY + touches[1].clientY) / 2;
+                const pdx = midX - activeTouch.startX;
+                const pdy = midY - activeTouch.startY;
+                state.x = activeTouch.initialX + pdx;
+                state.y = activeTouch.initialY + pdy;
+
+                applyImageState(pageId);
+            }
+        });
+
+        // Touchend handler
+        container.addEventListener("touchend", () => {
+            activeTouch = null;
+        });
+
+        // Wheel zoom zoom-in / zoom-out
+        container.addEventListener("wheel", (e) => {
+            const coverEl = e.target.closest(".cover");
+            if (!coverEl) return;
+            e.preventDefault();
+            const pageId = getPageIdFromCover(coverEl);
+            if (!pageId) return;
+
+            if (!imageStates[pageId]) {
+                imageStates[pageId] = { x: 0, y: 0, scale: 1 };
+            }
+            const state = imageStates[pageId];
+            const zoomFactor = 0.05;
+            if (e.deltaY < 0) {
+                state.scale = Math.min(5, state.scale + zoomFactor);
+            } else {
+                state.scale = Math.max(0.5, state.scale - zoomFactor);
+            }
+            applyImageState(pageId);
+        }, { passive: false });
+    }
+
+    setupImageDragZoom(previewContainer);
+    setupImageDragZoom(sidebarPreviewContainer);
 
     // Initialize the Editor with the First Page automatically
     window.createNewPage();
