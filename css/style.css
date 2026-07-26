@@ -27,6 +27,8 @@
     --font-scale: 1;
     --creator-name: "@captiours";
     --canvas-font: 'Inter', sans-serif;
+    --canvas-width: 360px;
+    --canvas-height: 360px;
 }
 
 /* Dark Mode Overrides for App UI */
@@ -352,6 +354,51 @@ textarea {
     transform: scale(0.98);
 }
 
+/* Segmented Button Groups (Material Design 3 style) */
+.btn-group {
+    display: flex;
+    width: 100%;
+    border: 1px solid var(--app-outline);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.btn-group-item {
+    flex: 1;
+    background-color: transparent;
+    color: var(--app-on-surface);
+    border: none;
+    border-right: 1px solid var(--app-outline);
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.2s, color 0.2s;
+    outline: none;
+}
+
+.btn-group-item:last-child {
+    border-right: none;
+}
+
+.btn-group-item:hover {
+    background-color: rgba(103, 80, 164, 0.08);
+}
+
+.btn-group-item.active {
+    background-color: var(--app-primary-container);
+    color: var(--app-on-primary-container);
+}
+
+.btn-group-item .material-icons {
+    font-size: 18px;
+}
+
 /* Modals */
 .modal-overlay {
     position: fixed;
@@ -502,8 +549,8 @@ input:checked + .slider:before {
 
 /* Canvas Carousel Item */
 .canvas {
-    width: 360px;
-    height: 360px;
+    width: var(--canvas-width);
+    height: var(--canvas-height);
     background-color: var(--canvas-bg);
     color: var(--canvas-text);
     overflow: hidden;
@@ -513,7 +560,8 @@ input:checked + .slider:before {
     border-radius: 12px;
     flex-shrink: 0;
     border: 1px solid var(--app-outline-variant);
-    transition: background-color var(--app-transition), color var(--app-transition);
+    transition: background-color var(--app-transition), color var(--app-transition), width var(--app-transition), height var(--app-transition);
+    max-width: 100%;
 }
 
 .canvas * {
@@ -533,12 +581,23 @@ input:checked + .slider:before {
     transition: height 0.25s ease;
     overflow: hidden;
     position: relative;
+    cursor: grab;
+    user-select: none;
+    touch-action: none; /* Prevents browser's native touch scrolling on the canvas images */
+}
+
+.cover:active {
+    cursor: grabbing;
 }
 
 .cover img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+    transform-origin: center center;
+    transition: transform 0.1s ease-out; /* Smooth transition for zoom/pan gestures */
 }
 
 .content {

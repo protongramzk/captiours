@@ -139,6 +139,9 @@
                         <option value="sunset">Jingga Senja</option>
                         <option value="coffee">Kopi Latte</option>
                         <option value="cyberpunk">Cyberpunk Neon</option>
+                        <option value="red_mist">Kabut Merah (Red Mist)</option>
+                        <option value="amethyst_cave">Gua Amethyst (Amethyst Cave)</option>
+                        <option value="emerald_cave">Gua Zamrud (Emerald Cave)</option>
                     </select>
                 </div>
 
@@ -170,6 +173,48 @@
                         <span id="fontScaleValue" style="font-weight: 600; font-size: 13px;">1.00</span><span style="font-size: 13px;">x</span>
                     </div>
                     <input type="range" id="fontScale" min="0.8" max="1.4" step="0.05" value="1.0" aria-valuemin="0.8" aria-valuemax="1.4" aria-valuenow="1.0">
+                </div>
+
+                <!-- Export Scale (x2, x4, x6) Button Group -->
+                <div class="input-group">
+                    <label>Skala Ekspor Gambar</label>
+                    <div class="btn-group" id="exportScaleGroup" role="group" aria-label="Skala Ekspor">
+                        <button type="button" class="btn-group-item active" data-scale="2">
+                            <span class="material-icons">filter_2</span>
+                            x2 (720px)
+                        </button>
+                        <button type="button" class="btn-group-item" data-scale="4">
+                            <span class="material-icons">filter_4</span>
+                            x4 (1440px)
+                        </button>
+                        <button type="button" class="btn-group-item" data-scale="6">
+                            <span class="material-icons">filter_6</span>
+                            x6 (2160px)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aspect Ratio Selection Button Group -->
+                <div class="input-group">
+                    <label>Rasio Dimensi Karusel</label>
+                    <div class="btn-group" id="carouselRatioGroup" role="group" aria-label="Rasio Karusel">
+                        <button type="button" class="btn-group-item active" data-ratio="1:1">
+                            <span class="material-icons">crop_square</span>
+                            1:1
+                        </button>
+                        <button type="button" class="btn-group-item" data-ratio="4:5">
+                            <span class="material-icons">crop_5_4</span>
+                            4:5
+                        </button>
+                        <button type="button" class="btn-group-item" data-ratio="3:4">
+                            <span class="material-icons">crop_portrait</span>
+                            3:4
+                        </button>
+                        <button type="button" class="btn-group-item" data-ratio="1:2">
+                            <span class="material-icons">crop_7_5</span>
+                            1:2
+                        </button>
+                    </div>
                 </div>
 
             </div>
