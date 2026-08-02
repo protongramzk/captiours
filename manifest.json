@@ -1,0 +1,16 @@
+{
+  "name": "Captiours",
+  "short_name": "Captiours",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#120B18",
+  "theme_color": "#1A0F26",
+  "icons": [
+    {
+      "src": "assets/captiours.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

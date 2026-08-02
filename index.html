@@ -8,6 +8,9 @@
     <!-- Preconnect for external Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1A0F26">
+<link rel="apple-touch-icon" href="assets/captiours.png">
 
     <!-- Import Google Font custom list and Google Material Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:ital,wght@0,400;0,700;1,400;1,700&family=Fira+Sans:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&family=Open+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -323,6 +326,15 @@
             <span class="material-icons">visibility</span>
         </button>
     </div>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW aktif!'))
+        .catch(err => console.error('SW gagal:', err));
+    });
+  }
+</script>
 
 </body>
 </html>
