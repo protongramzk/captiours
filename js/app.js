@@ -15,12 +15,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const settingsModal = document.getElementById("settingsModal");
     const previewModal = document.getElementById("previewModal");
     const bulkModal = document.getElementById("bulkModal");
+    const tutorialModal = document.getElementById("tutorialModal");
     const openSettingsBtn = document.getElementById("openSettingsModal");
     const closeSettingsBtn = document.getElementById("closeSettingsModal");
     const openPreviewBtn = document.getElementById("openPreviewModal");
     const closePreviewBtn = document.getElementById("closePreviewModal");
     const openBulkBtn = document.getElementById("openBulkModal");
     const closeBulkBtn = document.getElementById("closeBulkModal");
+    const openTutorialBtn = document.getElementById("openTutorialModalBtn");
+    const closeTutorialBtn = document.getElementById("closeTutorialModal");
     const submitBulkBtn = document.getElementById("submitBulkBtn");
     const bulkInput = document.getElementById("bulkInput");
 
@@ -32,6 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const heightValue = document.getElementById("heightValue");
     const fontScale = document.getElementById("fontScale");
     const fontScaleValue = document.getElementById("fontScaleValue");
+    const textMarginTop = document.getElementById("textMarginTop");
+    const textMarginTopValue = document.getElementById("textMarginTopValue");
     const appThemeToggle = document.getElementById("appThemeToggle");
 
     // Application state
@@ -75,6 +80,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (canvasFontSelect) {
         canvasFontSelect.value = savedCanvasFont;
         document.documentElement.style.setProperty('--canvas-font', `'${savedCanvasFont}', sans-serif`);
+    }
+
+    // Load Text Margin Top from localStorage or set default
+    const savedTextMarginTop = localStorage.getItem("textMarginTop") || "0";
+    if (textMarginTop) {
+        textMarginTop.value = savedTextMarginTop;
+        if (textMarginTopValue) {
+            textMarginTopValue.textContent = savedTextMarginTop;
+        }
+        document.documentElement.style.setProperty('--text-margin-top', `${savedTextMarginTop}px`);
     }
 
     // Handle App Dark/Light Theme Switching
@@ -170,6 +185,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Handle Text Margin Top Slider
+    if (textMarginTop) {
+        textMarginTop.addEventListener("input", (e) => {
+            const val = e.target.value;
+            if (textMarginTopValue) textMarginTopValue.textContent = val;
+            localStorage.setItem("textMarginTop", val);
+            document.documentElement.style.setProperty('--text-margin-top', `${val}px`);
+        });
+    }
+
     /**
      * MODAL MANAGEMENT
      */
@@ -208,6 +233,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Tutorial Modal
+    if (openTutorialBtn && tutorialModal) {
+        openTutorialBtn.addEventListener("click", () => {
+            tutorialModal.classList.add("active");
+            openTutorialBtn.setAttribute("aria-expanded", "true");
+            closeTutorialBtn?.focus();
+        });
+    }
+
+    if (closeTutorialBtn && tutorialModal) {
+        closeTutorialBtn.addEventListener("click", () => {
+            tutorialModal.classList.remove("active");
+            openTutorialBtn?.setAttribute("aria-expanded", "false");
+            openTutorialBtn?.focus();
+        });
+    }
+
     // Preview Modal (Only active / visible on mobile due to CSS media query hiding FAB on desktop)
     if (openPreviewBtn && previewModal) {
         openPreviewBtn.addEventListener("click", () => {
@@ -231,6 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.target === settingsModal) closeSettingsBtn?.click();
         if (e.target === previewModal) closePreviewBtn?.click();
         if (e.target === bulkModal) closeBulkBtn?.click();
+        if (e.target === tutorialModal) closeTutorialBtn?.click();
     });
 
     window.addEventListener("keydown", (e) => {
@@ -238,6 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (settingsModal?.classList.contains("active")) closeSettingsBtn?.click();
             if (previewModal?.classList.contains("active")) closePreviewBtn?.click();
             if (bulkModal?.classList.contains("active")) closeBulkBtn?.click();
+            if (tutorialModal?.classList.contains("active")) closeTutorialBtn?.click();
         }
     });
 
@@ -309,18 +353,81 @@ document.addEventListener("DOMContentLoaded", () => {
         updatePagination();
     }
 
-    // Dynamic markdown parsing helper
-    function renderMarkdown(text) {
-        if (!text) return "Isi konten akan tampil di sini.";
-        if (window.marked && typeof window.marked.parse === "function") {
+    // Helper to render KaTeX expressions inside an element
+    function renderLatexInElement(element) {
+        if (window.renderMathInElement) {
             try {
-                return window.marked.parse(text);
-            } catch (e) {
-                console.error("Markdown parsing failed, falling back to simple text.", e);
+                window.renderMathInElement(element, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false},
+                        {left: "\\(", right: "\\)", display: false},
+                        {left: "\\[", right: "\\]", display: true}
+                    ],
+                    throwOnError: false
+                });
+            } catch (err) {
+                console.error("KaTeX auto-render failed:", err);
             }
         }
-        // Fallback simple rendering if marked.js is not loaded yet
-        return text.replace(/\n/g, '<br>');
+    }
+
+    // Dynamic markdown parsing helper with LaTeX protection
+    function renderMarkdown(text) {
+        if (!text) return "Isi konten akan tampil di sini.";
+
+        const placeholders = [];
+        let placeholderCounter = 0;
+
+        // 1. Temporarily replace block math $$ ... $$
+        let processedText = text.replace(/\$\$([\s\S]+?)\$\$/g, (match) => {
+            const id = `LATEXBLOCKPH${placeholderCounter++}`;
+            placeholders.push({ id, content: match });
+            return id;
+        });
+
+        // 2. Temporarily replace block math \[ ... \]
+        processedText = processedText.replace(/\\\[([\s\S]+?)\\\]/g, (match) => {
+            const id = `LATEXBLOCKPH${placeholderCounter++}`;
+            placeholders.push({ id, content: match });
+            return id;
+        });
+
+        // 3. Temporarily replace inline math \( ... \)
+        processedText = processedText.replace(/\\\(([\s\S]+?)\\\)/g, (match) => {
+            const id = `LATEXINLINEPH${placeholderCounter++}`;
+            placeholders.push({ id, content: match });
+            return id;
+        });
+
+        // 4. Temporarily replace inline math $ ... $ (excluding things that look like money e.g. $10 or $ 10)
+        processedText = processedText.replace(/\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (match) => {
+            const id = `LATEXINLINEPH${placeholderCounter++}`;
+            placeholders.push({ id, content: match });
+            return id;
+        });
+
+        let html = "";
+        if (window.marked && typeof window.marked.parse === "function") {
+            try {
+                html = window.marked.parse(processedText);
+            } catch (e) {
+                console.error("Markdown parsing failed, falling back to simple text.", e);
+                html = processedText.replace(/\n/g, '<br>');
+            }
+        } else {
+            html = processedText.replace(/\n/g, '<br>');
+        }
+
+        // Restore LaTeX placeholders
+        placeholders.forEach(item => {
+            html = html.split(item.id).join(item.content);
+        });
+
+        // Parse Material Icons custom syntax =[icon_name]=
+        html = html.replace(/=\[([^\]\s]+)\]=/g, '<span class="material-icons" style="font-size: inherit; vertical-align: middle;">$1</span>');
+
+        return html;
     }
 
     // Add and template a new page
@@ -328,7 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pageCount++;
         const pageId = generateUUID();
 
-        // 1. Template Form Editor Card
+        // 1. Template Form Editor Card with "Tanpa Gambar" Checkbox
         const formHTML = `
             <div class="card page-form" data-id="${pageId}" id="form-${pageId}">
                 <div class="card-header">
@@ -343,6 +450,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     <input type="file" id="img-input-${pageId}" class="page-image" accept="image/*" aria-describedby="img-desc-${pageId}">
                     <span class="helper-text" id="img-desc-${pageId}">Gunakan rasio gambar landscape atau portrait yang sesuai.</span>
                 </div>
+                <div class="input-group-row" style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                    <input type="checkbox" id="no-image-input-${pageId}" class="page-no-image" checked style="width: 18px; height: 18px; cursor: pointer;">
+                    <label for="no-image-input-${pageId}" style="margin: 0; cursor: pointer; font-size: 13px; text-transform: none; font-weight: 500;">Tanpa Gambar (Text Only)</label>
+                </div>
                 <div class="input-group">
                     <label for="title-input-${pageId}">Judul Halaman (Opsional)</label>
                     <input type="text" id="title-input-${pageId}" class="page-title" value="${initialTitle}" placeholder="Masukkan judul halaman..." max="100">
@@ -356,13 +467,14 @@ document.addEventListener("DOMContentLoaded", () => {
         formsContainer.insertAdjacentHTML('beforeend', formHTML);
 
         // 2. Create Canvas Preview Elements (Both for Mobile Modal and Desktop Sidebar)
+        // Default No Image enabled initially
         const currentCreator = localStorage.getItem("creatorName") || "@captiours";
 
         const hasTitle = initialTitle.trim() !== "";
         const parsedHTML = initialContent ? renderMarkdown(initialContent) : "Isi konten akan tampil di sini.";
 
         const canvasTemplate = (containerIdSuffix) => `
-            <div class="canvas" id="canvas-${containerIdSuffix}-${pageId}">
+            <div class="canvas no-image" id="canvas-${containerIdSuffix}-${pageId}">
                 <div class="cover">
                     <img id="img-${containerIdSuffix}-${pageId}" src="${inheritedImage}" alt="Sampul Halaman">
                 </div>
@@ -386,6 +498,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (sidebarPreviewContainer) {
             sidebarPreviewContainer.insertAdjacentHTML('beforeend', canvasTemplate('desktop'));
         }
+
+        // Trigger KaTeX render on both previews
+        const suffixList = ['mobile', 'desktop'];
+        suffixList.forEach(suffix => {
+            const canvasEl = document.getElementById(`canvas-${suffix}-${pageId}`);
+            if (canvasEl) {
+                renderLatexInElement(canvasEl);
+            }
+        });
 
         updatePagination();
         updateFormLabels();
@@ -426,6 +547,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         titleEl.textContent = val;
                     }
                 }
+
+                // Re-render KaTeX on changes
+                const canvasEl = document.getElementById(`canvas-${suffix}-${id}`);
+                if (canvasEl) {
+                    renderLatexInElement(canvasEl);
+                }
             });
         }
 
@@ -439,16 +566,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (contentEl) {
                     contentEl.innerHTML = parsedHTML;
                 }
+
+                // Re-render KaTeX on changes
+                const canvasEl = document.getElementById(`canvas-${suffix}-${id}`);
+                if (canvasEl) {
+                    renderLatexInElement(canvasEl);
+                }
             });
         }
     });
 
-    // Handle Image Loading with File Reader API
+    // Handle Image Loading and "No Image" Toggles
     formsContainer.addEventListener('change', (e) => {
+        const formCard = e.target.closest('.page-form');
+        if (!formCard) return;
+        const id = formCard.dataset.id;
+
         if (e.target.matches('.page-image')) {
-            const formCard = e.target.closest('.page-form');
-            if (!formCard) return;
-            const id = formCard.dataset.id;
             const file = e.target.files[0];
 
             if (file) {
@@ -459,9 +593,36 @@ document.addEventListener("DOMContentLoaded", () => {
                         const imgEl = document.getElementById(`img-${suffix}-${id}`);
                         if (imgEl) imgEl.src = reader.result;
                     });
+
+                    // Automatically disable (uncheck) "No Image" checkbox after user uploads an image
+                    const noImageCheckbox = document.getElementById(`no-image-input-${id}`);
+                    if (noImageCheckbox) {
+                        noImageCheckbox.checked = false;
+                    }
+                    suffixList.forEach(suffix => {
+                        const canvasEl = document.getElementById(`canvas-${suffix}-${id}`);
+                        if (canvasEl) {
+                            canvasEl.classList.remove('no-image');
+                        }
+                    });
                 };
                 reader.readAsDataURL(file);
             }
+        }
+
+        if (e.target.matches('.page-no-image')) {
+            const isChecked = e.target.checked;
+            const suffixList = ['mobile', 'desktop'];
+            suffixList.forEach(suffix => {
+                const canvasEl = document.getElementById(`canvas-${suffix}-${id}`);
+                if (canvasEl) {
+                    if (isChecked) {
+                        canvasEl.classList.add('no-image');
+                    } else {
+                        canvasEl.classList.remove('no-image');
+                    }
+                }
+            });
         }
     });
 

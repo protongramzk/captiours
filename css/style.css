@@ -564,8 +564,22 @@ input:checked + .slider:before {
     max-width: 100%;
 }
 
+/* Hide cover element and expand content when Tanpa Gambar (Text Only) is checked */
+.canvas.no-image .cover {
+    display: none !important;
+}
+
+.canvas.no-image .content {
+    height: 100%;
+    flex: 1;
+}
+
 .canvas * {
     font-family: var(--canvas-font), sans-serif;
+}
+
+.canvas .material-icons {
+    font-family: 'Material Icons' !important;
 }
 
 /* Style to strip border radius, shadow and border during canvas export */
@@ -613,6 +627,7 @@ input:checked + .slider:before {
     flex-direction: column;
     gap: 6px;
     overflow: hidden;
+    margin-top: var(--text-margin-top, 0px);
 }
 
 .content h1 {
