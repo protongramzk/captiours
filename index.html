@@ -231,6 +231,56 @@
                     </div>
                 </div>
 
+                <!-- Tutorial Button -->
+                <div class="input-group" style="margin-top: 16px;">
+                    <button type="button" class="btn-secondary" id="openTutorialModalBtn" style="background-color: var(--app-primary-container); color: var(--app-on-primary-container); border: none; width: 100%; padding: 12px 24px; border-radius: 100px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;">
+                        <span class="material-icons">help_outline</span>
+                        Panduan Penggunaan (Tutorial)
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <div class="modal-overlay" id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialModalTitle">
+        <div class="modal-content" style="max-width: 550px;">
+            <header class="modal-header">
+                <h3 id="tutorialModalTitle">Panduan Penggunaan</h3>
+                <button class="icon-button" id="closeTutorialModal" aria-label="Tutup Panduan Penggunaan">
+                    <span class="material-icons" aria-hidden="true">close</span>
+                </button>
+            </header>
+            <div class="modal-body" style="font-size: 14px; line-height: 1.6; gap: 16px;">
+                <p>Selamat datang di <strong>Captiours</strong>! Berikut panduan memformat dan menggunakan fitur aplikasi:</p>
+
+                <h4 style="color: var(--app-primary); margin-top: 8px;">1. Markdown (Format Teks)</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Tebal:</strong> Gunakan <code>*teks*</code> atau <code>**teks**</code></li>
+                    <li><em>Miring:</em> Gunakan <code>_teks_</code> atau <code>*teks*</code></li>
+                    <li>Daftar (List): Gunakan tanda strip <code>- item</code></li>
+                </ul>
+
+                <h4 style="color: var(--app-primary); margin-top: 8px;">2. Ekspresi LaTeX (Matematika)</h4>
+                <p>Salin & tempel keluaran Gemini / ChatGPT langsung. Format yang didukung:</p>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Inline math:</strong> Gunakan <code>$persamaan$</code> atau <code>\(persamaan\)</code>. Contoh: <code>$\alpha + \beta = 1$</code></li>
+                    <li><strong>Block math:</strong> Gunakan <code>$$persamaan$$</code> atau <code>\[persamaan\]</code>. Contoh: <code>$$E = mc^2$$</code></li>
+                </ul>
+
+                <h4 style="color: var(--app-primary); margin-top: 8px;">3. Google Material Icons</h4>
+                <p>Masukkan ikon Material langsung ke dalam konten menggunakan sintaks berikut:</p>
+                <ul style="margin-left: 20px;">
+                    <li>Format: <code>=[nama_ikon]=</code></li>
+                    <li>Contoh: <code>=[star]=</code> untuk bintang, <code>=[pencil]=</code> untuk pensil, atau <code>=[favorite]=</code> untuk hati.</li>
+                </ul>
+
+                <h4 style="color: var(--app-primary); margin-top: 8px;">4. Halaman Tanpa Gambar & Margin Teks</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Tanpa Gambar:</strong> Aktifkan kotak centang "Tanpa Gambar" di kartu untuk menyembunyikan gambar sampul. Centang dinonaktifkan otomatis setelah Anda mengunggah gambar.</li>
+                    <li><strong>Margin Atas Teks:</strong> Atur jarak margin atas teks pada bagian Pengaturan Global.</li>
+                </ul>
             </div>
         </div>
     </div>

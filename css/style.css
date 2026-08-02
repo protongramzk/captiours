@@ -578,6 +578,10 @@ input:checked + .slider:before {
     font-family: var(--canvas-font), sans-serif;
 }
 
+.canvas .material-icons {
+    font-family: 'Material Icons' !important;
+}
+
 /* Style to strip border radius, shadow and border during canvas export */
 .canvas.exporting {
     border-radius: 0 !important;

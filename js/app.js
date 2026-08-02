@@ -15,12 +15,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const settingsModal = document.getElementById("settingsModal");
     const previewModal = document.getElementById("previewModal");
     const bulkModal = document.getElementById("bulkModal");
+    const tutorialModal = document.getElementById("tutorialModal");
     const openSettingsBtn = document.getElementById("openSettingsModal");
     const closeSettingsBtn = document.getElementById("closeSettingsModal");
     const openPreviewBtn = document.getElementById("openPreviewModal");
     const closePreviewBtn = document.getElementById("closePreviewModal");
     const openBulkBtn = document.getElementById("openBulkModal");
     const closeBulkBtn = document.getElementById("closeBulkModal");
+    const openTutorialBtn = document.getElementById("openTutorialModalBtn");
+    const closeTutorialBtn = document.getElementById("closeTutorialModal");
     const submitBulkBtn = document.getElementById("submitBulkBtn");
     const bulkInput = document.getElementById("bulkInput");
 
@@ -230,6 +233,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Tutorial Modal
+    if (openTutorialBtn && tutorialModal) {
+        openTutorialBtn.addEventListener("click", () => {
+            tutorialModal.classList.add("active");
+            openTutorialBtn.setAttribute("aria-expanded", "true");
+            closeTutorialBtn?.focus();
+        });
+    }
+
+    if (closeTutorialBtn && tutorialModal) {
+        closeTutorialBtn.addEventListener("click", () => {
+            tutorialModal.classList.remove("active");
+            openTutorialBtn?.setAttribute("aria-expanded", "false");
+            openTutorialBtn?.focus();
+        });
+    }
+
     // Preview Modal (Only active / visible on mobile due to CSS media query hiding FAB on desktop)
     if (openPreviewBtn && previewModal) {
         openPreviewBtn.addEventListener("click", () => {
@@ -253,6 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.target === settingsModal) closeSettingsBtn?.click();
         if (e.target === previewModal) closePreviewBtn?.click();
         if (e.target === bulkModal) closeBulkBtn?.click();
+        if (e.target === tutorialModal) closeTutorialBtn?.click();
     });
 
     window.addEventListener("keydown", (e) => {
@@ -260,6 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (settingsModal?.classList.contains("active")) closeSettingsBtn?.click();
             if (previewModal?.classList.contains("active")) closePreviewBtn?.click();
             if (bulkModal?.classList.contains("active")) closeBulkBtn?.click();
+            if (tutorialModal?.classList.contains("active")) closeTutorialBtn?.click();
         }
     });
 
@@ -401,6 +423,9 @@ document.addEventListener("DOMContentLoaded", () => {
         placeholders.forEach(item => {
             html = html.split(item.id).join(item.content);
         });
+
+        // Parse Material Icons custom syntax =[icon_name]=
+        html = html.replace(/=\[([^\]\s]+)\]=/g, '<span class="material-icons" style="font-size: inherit; vertical-align: middle;">$1</span>');
 
         return html;
     }
